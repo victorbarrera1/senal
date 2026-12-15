@@ -67,6 +67,13 @@ def a_typst(archivos: list[Path]) -> str:
         )
         # Tablas a todo el ancho, para que las plantillas tengan espacio para escribir.
         cuerpo = re.sub(r"columns: (\d+),", r"columns: (1fr,) * \1,", cuerpo)
+        # Si la primera celda del encabezado está vacía, la primera columna lleva
+        # los nombres de las filas: se le da más ancho para que no se partan.
+        cuerpo = re.sub(
+            r"columns: \(1fr,\) \* (\d+),(\n  align: [^\n]*\n  inset: [^\n]*\n  \[\],)",
+            lambda m: f"columns: (3fr,) + (1fr,) * {int(m[1]) - 1},{m[2]}",
+            cuerpo,
+        )
         partes.append(cuerpo)
     return "\n\n".join(partes)
 
