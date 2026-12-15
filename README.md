@@ -66,9 +66,12 @@ La guía completa y las plantillas en un PDF de unas 35 páginas.
 - **Construirlo tú:** necesitas [pandoc](https://pandoc.org/installing.html) 3.1 o superior y Python 3.10 o superior.
 
 ```bash
+python3 -m venv .venv && . .venv/bin/activate   # en Windows: .venv\Scripts\activate
 pip install typst
 python3 scripts/construir_pdf.py   # crea dist/senal.pdf
 ```
+
+El entorno virtual evita el error `externally-managed-environment` que da `pip` en Ubuntu, Debian y el Python de Homebrew.
 
 Para regenerar la vista previa animada: `pip install pillow` y `python3 scripts/vista_previa.py` (usa la fuente Inter).
 
