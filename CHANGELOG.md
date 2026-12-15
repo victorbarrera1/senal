@@ -4,6 +4,14 @@ Todos los cambios importantes de la guía quedan aquí. El formato sigue [Keep a
 
 ## [Sin publicar]
 
+## [0.1.1] - 2026-12-15
+
+### Corregido
+
+- En el PDF, las líneas para escribir de las plantillas se dibujan a todo el ancho en vez de como separadores cortos y centrados.
+- En el PDF, el checklist del reinicio de 7 días cabe en una sola página.
+- El README indica crear un entorno virtual antes de `pip install typst`, que sin él falla en Ubuntu, Debian y Homebrew.
+
 ## [0.1.0] - 2026-12-15
 
 Primera versión de la guía.
@@ -18,5 +26,6 @@ Primera versión de la guía.
 - Revisión automática de enlaces y construcción del PDF en GitHub Actions.
 - Guía de contribución con estándar de evidencia y plantillas de issues y pull request.
 
-[Sin publicar]: https://github.com/victorbarrera1/senal/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/victorbarrera1/senal/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/victorbarrera1/senal/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/victorbarrera1/senal/releases/tag/v0.1.0
