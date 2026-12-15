@@ -39,7 +39,17 @@ def version() -> str:
     return "sin publicar"
 
 
-def a_typst(archivos: list[Path], destino: Path) -> None:
+# En las plantillas, una línea de guiones bajos es una línea para escribir,
+# pero Markdown la convierte en una regla horizontal. Desde aquí cada regla
+# se dibuja como una línea para escribir a todo el ancho, no como separador,
+# con párrafos algo más juntos para que cada plantilla siga cabiendo en su página.
+AJUSTES_PLANTILLAS = """
+#let horizontalrule = box(width: 1fr, height: 1.2em, stroke: (bottom: 0.5pt + gris))
+#set par(spacing: 0.8em)
+"""
+
+
+def a_typst(archivos: list[Path]) -> str:
     partes = []
     for archivo in archivos:
         resultado = subprocess.run(
@@ -57,8 +67,15 @@ def a_typst(archivos: list[Path], destino: Path) -> None:
         )
         # Tablas a todo el ancho, para que las plantillas tengan espacio para escribir.
         cuerpo = re.sub(r"columns: (\d+),", r"columns: (1fr,) * \1,", cuerpo)
+        # Si la primera celda del encabezado está vacía, la primera columna lleva
+        # los nombres de las filas: se le da más ancho para que no se partan.
+        cuerpo = re.sub(
+            r"columns: \(1fr,\) \* (\d+),(\n  align: [^\n]*\n  inset: [^\n]*\n  \[\],)",
+            lambda m: f"columns: (3fr,) + (1fr,) * {int(m[1]) - 1},{m[2]}",
+            cuerpo,
+        )
         partes.append(cuerpo)
-    destino.write_text("\n\n".join(partes), "utf-8")
+    return "\n\n".join(partes)
 
 
 def main() -> int:
@@ -71,16 +88,15 @@ def main() -> int:
         print("Falta el paquete typst: pip install typst", file=sys.stderr)
         return 1
 
-    archivos = GUIA + [RAIZ / "guia" / "referencias.md"]
-    archivos += [RAIZ / "plantillas" / nombre for nombre in PLANTILLAS]
+    guia = a_typst(GUIA + [RAIZ / "guia" / "referencias.md"])
+    plantillas = a_typst([RAIZ / "plantillas" / nombre for nombre in PLANTILLAS])
+    cuerpo = "\n\n".join([guia, AJUSTES_PLANTILLAS, plantillas])
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
-        a_typst(archivos, tmp_path / "cuerpo.typ")
         plantilla = (RAIZ / "pdf" / "senal.typ").read_text("utf-8")
         # El cuerpo se pega en la plantilla (no con #include) para que vea
         # las funciones blockquote y horizontalrule definidas ahí.
-        cuerpo = (tmp_path / "cuerpo.typ").read_text("utf-8")
         documento = plantilla.replace("VERSION", version())
         documento = documento.replace('#include "cuerpo.typ"', cuerpo)
         (tmp_path / "senal.typ").write_text(documento, "utf-8")
